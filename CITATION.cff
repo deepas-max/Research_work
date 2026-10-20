@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "Damped-Persistence Residual Learning for Multi-Horizon PM2.5 Forecasting"
+authors:
+  - family-names: Deepa
+    given-names: S
+version: 1.0.0
+date-released: 2026-10-13
+license: MIT

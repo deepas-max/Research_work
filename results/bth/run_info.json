@@ -1,0 +1,204 @@
+{
+  "date_utc": "2026-10-12 17:36:07",
+  "quick_test": false,
+  "notebook_version": 3,
+  "dataset": "KnowAir-V2",
+  "region": "bthsa",
+  "dataset_source": "Zenodo record 15614907 (md5 verified)",
+  "variables": [
+    "PM2.5",
+    "O3",
+    "t2m",
+    "d2m",
+    "sp",
+    "tp",
+    "blh",
+    "msdwswrf",
+    "u100",
+    "v100"
+  ],
+  "target": "PM2.5",
+  "feature_names": [
+    "PM2.5",
+    "O3",
+    "t2m",
+    "d2m",
+    "sp",
+    "tp",
+    "blh",
+    "msdwswrf",
+    "u100",
+    "v100",
+    "hour_sin",
+    "hour_cos",
+    "doy_sin",
+    "doy_cos",
+    "nb1_pm25",
+    "nb2_pm25",
+    "nb3_pm25",
+    "nb4_pm25",
+    "nb5_pm25",
+    "nb6_pm25",
+    "nb7_pm25",
+    "nb8_pm25",
+    "nb1_east",
+    "nb1_north",
+    "nb2_east",
+    "nb2_north",
+    "nb3_east",
+    "nb3_north",
+    "nb4_east",
+    "nb4_north",
+    "nb5_east",
+    "nb5_north",
+    "nb6_east",
+    "nb6_north",
+    "nb7_east",
+    "nb7_north",
+    "nb8_east",
+    "nb8_north"
+  ],
+  "n_stations_in_file": 228,
+  "stations_used": [
+    "1001A",
+    "1015A",
+    "1032A",
+    "1052A",
+    "1075A",
+    "1299A",
+    "1321A",
+    "1633A",
+    "1739A",
+    "2160A",
+    "2392A",
+    "3021A",
+    "3210A",
+    "3417A",
+    "3475A",
+    "3516A",
+    "3580A",
+    "3645A",
+    "3693A",
+    "4034A"
+  ],
+  "periods": {
+    "train": [
+      "2019-01-01",
+      "2021-12-31"
+    ],
+    "val": [
+      "2022-01-01",
+      "2022-12-31"
+    ],
+    "test": [
+      "2023-01-01",
+      "2023-12-31"
+    ]
+  },
+  "windows": {
+    "train": 262100,
+    "val": 173300,
+    "test": 173300
+  },
+  "scaling": {
+    "method": "z-score with training-period mean and std over the used stations",
+    "pm25_mean": 50.34884262084961,
+    "pm25_std": 45.089820861816406
+  },
+  "method": {
+    "direct": "y_hat = mu + sd * f(x)",
+    "residual": "y_hat = y_last + sd * f(x)",
+    "damped (DPR)": "y_hat = mu + lam_h * (y_last - mu) + sd * f(x); lam_h learned per horizon, initialised at the training autocorrelation",
+    "damped_persistence_baseline": "y_hat = mu + lam_h * (y_last - mu) with lam_h = training autocorrelation at lag h",
+    "training_autocorrelation": [
+      0.974492609500885,
+      0.9409400820732117,
+      0.9058859348297119,
+      0.8714826107025146,
+      0.8392317295074463,
+      0.8097236156463623,
+      0.7826145887374878,
+      0.7578283548355103,
+      0.7351241707801819,
+      0.7142907381057739,
+      0.6953452229499817,
+      0.6777825355529785,
+      0.661722719669342,
+      0.6468530297279358,
+      0.6333502531051636,
+      0.621154248714447,
+      0.6104139089584351,
+      0.6013699173927307,
+      0.5936403274536133,
+      0.5870531797409058,
+      0.5810983777046204,
+      0.5748741030693054,
+      0.5674905180931091,
+      0.5579959750175476
+    ],
+    "neighbours": "past PM2.5 of the K nearest stations (from all 228 in the file) plus their east/north offset in 100 km; K = 4",
+    "neighbour_distance_km": {
+      "nearest_median": 3.824165004369182,
+      "rank_4_median": 9.212892451506207
+    },
+    "k_sweep": [
+      2,
+      8
+    ],
+    "focus_backbone": "GRU",
+    "episode_weight": "w = 1 + alpha * min(y, 300) / 75; loss = mean(w * e^2) / mean(w), e standardized",
+    "alpha_sweep": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "evaluation": "forecasts clipped at zero; all metrics unweighted"
+  },
+  "settings": {
+    "lookback_h": 72,
+    "horizon_h": 24,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "max_epochs": 12,
+    "patience": 3,
+    "batch_size": 512,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "hidden": 64,
+    "dropout": 0.1,
+    "train_stride": 2,
+    "eval_stride": 1,
+    "optimizer": "AdamW",
+    "scheduler": "cosine",
+    "grad_clip": 1.0,
+    "model_selection": "lowest unweighted validation MAE (same rule for every configuration)",
+    "forecast_type": "direct multi-output, past observations only (no future meteorology)",
+    "pm25_bands": [
+      0,
+      35,
+      75,
+      115,
+      150,
+      1000000000.0
+    ],
+    "exceedance_thresholds": [
+      75,
+      150
+    ]
+  },
+  "hardware": {
+    "gpu": "Tesla T4",
+    "cpu": "x86_64"
+  },
+  "software": {
+    "python": "3.13.15",
+    "torch": "2.11.0+cu130",
+    "xarray": "2025.12.0",
+    "numpy": "2.1.3",
+    "pandas": "2.2.3"
+  },
+  "total_minutes": 67.69624466498693
+}
